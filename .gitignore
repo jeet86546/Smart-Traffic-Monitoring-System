@@ -1,0 +1,13 @@
+uploads/
+processing_results/
+
+*.mp4
+*.avi
+*.mov
+
+*.pt
+*.pth
+*.pkl
+
+__pycache__/
+.ipynb_checkpoints/

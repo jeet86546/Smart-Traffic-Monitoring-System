@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Counter - Vehicle Detection & Counting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section h2 {
+            color: #333;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        /* Upload Section */
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f2ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #764ba2;
+            background: #e8eaff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 1em;
+            margin: 10px 0;
+        }
+
+        .upload-text strong {
+            display: block;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            background: #f0f2ff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            color: #333;
+            min-height: 60px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .file-name {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .file-size {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        /* Button Styles */
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d0d0d0;
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+            font-size: 0.9em;
+            padding: 8px 16px;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+        }
+
+        /* Progress Section */
+        .progress-container {
+            display: none;
+        }
+
+        .progress-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .progress-stats {
+            background: #f8f9ff;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Results Section */
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .results-box {
+            background: #f0f2ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0ff;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .download-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .download-btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #f5c6cb;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #b8daff;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9ff;
+            padding: 20px;
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Traffic Counter</h1>
+            <p>AI-Powered Vehicle Detection & Counting System</p>
+        </div>
+
+        <div class="content">
+            <!-- Left Column: Upload & Processing -->
+            <div class="section">
+                <h2>Upload & Process</h2>
+
+                <!-- Status Messages -->
+                <div id="statusMessage" class="status-message"></div>
+
+                <!-- Upload Area -->
+                <div class="upload-area" id="uploadArea">
+                    <!-- <div class="upload-icon">📹</div> -->
+                    <div class="upload-text">
+                        <strong>Click or drag your video here</strong>
+                        <small>Supported: MP4, AVI, MOV, MKV, FLV, WMV</small>
+                    </div>
+                </div>
+
+                <!-- File Info -->
+                <div class="file-info" id="fileInfo">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+
+                <!-- Process Button -->
+                <button class="btn-primary" id="processBtn" disabled>
+                    ▶ Start Processing
+                </button>
+
+                <!-- Progress Container -->
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-label">
+                        <span>Processing Progress</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-stats">
+                        <div>Current Frame: <strong id="currentFrame">0</strong></div>
+                        <div>Total Frames: <strong id="totalFrames">0</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Results & History -->
+            <div class="section">
+                <h2>Results</h2>
+
+                <!-- Results Container -->
+                <div class="results-container" id="resultsContainer">
+                    <div class="results-box">
+                        <div class="result-item">
+                            <span class="result-label">Vehicles Detected:</span>
+                            <span class="result-value" id="vehicleCount">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Frames:</span>
+                            <span class="result-value" id="resultFrames">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Resolution:</span>
+                            <span class="result-value" id="resultResolution">N/A</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">FPS:</span>
+                            <span class="result-value" id="resultFps">0</span>
+                        </div>
+                    </div>
+
+                    <div class="download-section">
+                        <strong>Download Results:</strong>
+                        <div class="download-btn-group">
+                            <button class="btn-download" id="downloadVideo">Video</button>
+                            <button class="btn-download" id="downloadSummary">Summary</button>
+                            <button class="btn-download" id="downloadCount">Count</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Traffic Counting System using YOLOv8 </p>
+            <p>All files are saved locally to your device</p>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" accept="video/*">
+
+    <script>
+        // Global state
+        let uploadedFile = null;
+        let currentJobId = null;
+        let processingInterval = null;
+
+        // Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const processBtn = document.getElementById('processBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // Upload Area Click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag and Drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFileSelect(e.dataTransfer.files[0]);
+        });
+
+        // File Input Change
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelect(e.target.files[0]);
+        });
+
+        // Handle File Selection
+        async function handleFileSelect(file) {
+            if (!file) return;
+
+            const validTypes = ['video/mp4', 'video/x-msvideo', 'video/quicktime', 'video/x-matroska', 'video/x-flv', 'video/x-ms-wmv'];
+            if (!validTypes.includes(file.type) && !file.name.match(/\.(mp4|avi|mov|mkv|flv|wmv)$/i)) {
+                showStatus('Please select a valid video file', 'error');
+                return;
+            }
+
+            if (file.size > 1000 * 1024 * 1024) {
+                showStatus('File is too large. Maximum 1GB allowed', 'error');
+                return;
+            }
+
+            uploadedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = `Size: ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+            fileInfo.classList.add('show');
+            processBtn.disabled = false;
+
+            // Upload file
+            await uploadFile();
+        }
+
+        // Upload File
+        async function uploadFile() {
+            const formData = new FormData();
+            formData.append('file', uploadedFile);
+
+            try {
+                showStatus('Uploading file...', 'info');
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('File uploaded successfully!', 'success');
+                    processBtn.disabled = false;
+                    processBtn.dataset.filepath = data.filepath;
+                } else {
+                    showStatus('Upload failed: ' + data.error, 'error');
+                    processBtn.disabled = true;
+                }
+            } catch (error) {
+                showStatus('Upload error: ' + error.message, 'error');
+                processBtn.disabled = true;
+            }
+        }
+
+        // Process Video
+        processBtn.addEventListener('click', async () => {
+            const filepath = processBtn.dataset.filepath;
+            if (!filepath) {
+                showStatus('Please upload a file first', 'error');
+                return;
+            }
+
+            try {
+                processBtn.disabled = true;
+                showStatus('Starting video processing...', 'info');
+                progressContainer.classList.add('show');
+                resultsContainer.classList.remove('show');
+
+                const response = await fetch('/api/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filepath })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentJobId = data.job_id;
+                    showStatus('Processing started. Please wait...', 'info');
+                    startProgressTracking();
+                } else {
+                    showStatus('Error: ' + data.error, 'error');
+                    processBtn.disabled = false;
+                }
+            } catch (error) {
+                showStatus('Error: ' + error.message, 'error');
+                processBtn.disabled = false;
+            }
+        });
+
+        // Track Processing Progress
+        function startProgressTracking() {
+            processingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch('/api/progress');
+                    const data = await response.json();
+
+                    // Update progress bar
+                    const progress = data.progress || 0;
+                    progressFill.style.width = progress + '%';
+                    progressPercent.textContent = progress + '%';
+                    document.getElementById('currentFrame').textContent = data.current_frame;
+                    document.getElementById('totalFrames').textContent = data.total_frames;
+
+                    // Check if processing is complete
+                    if (data.status === 'completed') {
+                        clearInterval(processingInterval);
+                        showProcessingComplete();
+                    } else if (data.status === 'error') {
+                        clearInterval(processingInterval);
+                        showStatus('Processing error occurred', 'error');
+                        processBtn.disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Progress tracking error:', error);
+                }
+            }, 1000);
+        }
+
+        // Show Processing Complete
+        async function showProcessingComplete() {
+            try {
+                const response = await fetch(`/api/results?job_id=${currentJobId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const results = data.results;
+                    document.getElementById('vehicleCount').textContent = results.vehicle_count;
+                    document.getElementById('resultFrames').textContent = results.total_frames;
+                    document.getElementById('resultResolution').textContent = results.resolution;
+                    document.getElementById('resultFps').textContent = results.fps.toFixed(2);
+
+                    resultsContainer.classList.add('show');
+                    progressContainer.classList.remove('show');
+                    showStatus('✓ Processing complete!', 'success');
+                    processBtn.disabled = false;
+
+                    // Setup download buttons
+                    setupDownloadButtons();
+                }
+            } catch (error) {
+                showStatus('Error retrieving results: ' + error.message, 'error');
+                processBtn.disabled = false;
+            }
+        }
+
+        // Setup Download Buttons
+        function setupDownloadButtons() {
+            document.getElementById('downloadVideo').onclick = () => downloadFile('video');
+            document.getElementById('downloadSummary').onclick = () => downloadFile('summary');
+            document.getElementById('downloadCount').onclick = () => downloadFile('count');
+        }
+
+        // Download File
+        function downloadFile(fileType) {
+            const url = `/api/download/${currentJobId}/${fileType}`;
+            const a = document.createElement('a');
+            a.href = url;
+            a.click();
+        }
+
+        // Show Status Message
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show status-${type}`;
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

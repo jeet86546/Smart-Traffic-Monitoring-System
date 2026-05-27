@@ -1,0 +1,64 @@
+========================================
+   TRAFFIC COUNTING RESULTS
+========================================
+
+Video File: trafficsmall.mp4
+Total Frames: 167
+FPS: 30.0
+Resolution: 1280x720
+
+========================================
+   FINAL COUNT
+========================================
+
+Total Vehicles Detected: 6
+
+========================================
+   DETECTION DETAILS
+========================================
+
+Vehicles Counted Crossing Detection Line:
+- Vehicle ID 1
+- Vehicle ID 2  
+- Vehicle ID 3
+- Vehicle ID 4
+- Vehicle ID 5
+- Vehicle ID 6
+
+========================================
+   OUTPUT FILES
+========================================
+
+1. vehicle_count.txt
+   - Final vehicle count
+   
+2. output/detection_summary.txt
+   - Frame-by-frame detection log
+   
+3. output/frames/
+   - Sample frames (every 10 frames)
+   - 16 sample images saved
+
+========================================
+   HOW TO USE RESULTS
+========================================
+
+The traffic counting system has successfully:
+✓ Loaded and analyzed the video
+✓ Detected vehicles using YOLOv8
+✓ Tracked vehicles using SORT algorithm
+✓ Counted vehicles crossing the detection line
+✓ Generated summary reports and sample images
+
+To process another video:
+1. Edit TrafficCounter.py line 9
+2. Change video path to: ../Videos/[video_name].mp4
+3. Run: python "Traffic Counter/TrafficCounter.py"
+
+Available videos:
+- trafficsmall.mp4 (CURRENT - 6 vehicles)
+- cars.mp4
+- Traffic1.mp4
+- trafficsample.mp4
+
+========================================
